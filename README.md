@@ -1,4 +1,4 @@
-# Olist Order-to-Payment Reconciliation
+# Automated-Cash-Flow-AR-Aging-Payout-Reconciliation-System
 
 A Python ETL project that ingests the public Olist e-commerce orders, order items, and payment datasets. It validates source rows, builds reporting tables, compares item totals with payment totals, exports CSV outputs, and can load the results into MySQL for Power BI.
 
