@@ -1,0 +1,5 @@
+pandas
+numpy
+SQLAlchemy
+PyMySQL
+fpdf2
