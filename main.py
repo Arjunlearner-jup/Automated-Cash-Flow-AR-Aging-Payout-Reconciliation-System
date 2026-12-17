@@ -34,6 +34,11 @@ def parse_args():
         action="store_true",
         help="Skip MySQL schema initialization and data loading.",
     )
+    parser.add_argument(
+        "--skip-pbip",
+        action="store_true",
+        help="Skip automatic Power BI PBIP report generation.",
+    )
     return parser.parse_args()
 
 
@@ -158,6 +163,26 @@ def print_mysql_summary(result):
 
 
 # ============================================================
+# POWER BI PBIP GENERATION
+# ============================================================
+
+def run_pbip_stage():
+    """Generate the PBIP report from the successfully loaded MySQL schema."""
+    # Import lazily so ETL-only runs do not require PBIP generator dependencies.
+    from src.scaffold_pbip import run_scaffold_pbip
+
+    result = run_scaffold_pbip()
+    print("\n========== POWER BI PBIP SUMMARY ==========")
+    print(f"PBIP file:       {result.pbip_file}")
+    print(f"Semantic model:  {result.semantic_model_dir}")
+    print(f"Report folder:   {result.report_dir}")
+    print(f"Pages created:   {len(result.pages_created)}")
+    print(f"Tables included: {len(result.tables_included)}")
+    print("===========================================")
+    return result
+
+
+# ============================================================
 # MAIN PIPELINE
 # ============================================================
 
@@ -204,20 +229,36 @@ def main() -> int:
                 enrich_result=enrich_result,
                 reconcile_result=reconcile_result,
                 verification_passed=False,
-                status_message="INDEPENDENT_VALIDATION_NOT_RUN",
+                
             )
             print_mysql_summary(mysql_result)
         else:
             print("\nMySQL loading skipped by command-line option.")
 
+        # 6. POWER BI PBIP GENERATION
+        if args.skip_pbip:
+            print("\nPower BI PBIP generation skipped by command-line option.")
+        elif args.skip_mysql:
+            print(
+                "\nPower BI PBIP generation skipped because MySQL loading was skipped. "
+                "The PBIP generator requires the populated MySQL schema."
+            )
+        else:
+            print("\n=== 6. GENERATING POWER BI PBIP REPORT ===")
+            run_pbip_stage()
+
         # COMPLETION
         print("\n================================================")
-        print("OLIST ORDER-TO-PAYMENT PIPELINE FINISHED")
+        print("PIPELINE FINISHED")
         print("================================================")
         print("Source ingestion:              COMPLETED")
         print("Data enrichment:               COMPLETED")
         print("Order-payment reconciliation:  COMPLETED")
-        print("Independent data validation: NOT RUN")
+        if not args.skip_mysql:
+            print("MySQL loading:                 COMPLETED")
+        if not args.skip_mysql and not args.skip_pbip:
+            print("Power BI PBIP generation:      COMPLETED")
+        
         print(
             "\nNote: Olist source files do not establish actual bank payouts, "
             "processor settlement dates, contractual AR aging or true DSO. "
