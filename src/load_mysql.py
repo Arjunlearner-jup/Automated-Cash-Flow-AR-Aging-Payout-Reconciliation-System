@@ -65,7 +65,7 @@ def get_mysql_engine(
     server_url = URL.create(
         drivername="mysql+pymysql",
         username=config.MYSQL_USER,
-        password=config.MYSQL_PASSWORD,
+        password=config.get_mysql_password(),
         host=config.MYSQL_HOST,
         port=int(config.MYSQL_PORT),
         query={"charset": "utf8mb4"},
@@ -100,7 +100,7 @@ def get_mysql_engine(
     database_url = URL.create(
         drivername="mysql+pymysql",
         username=config.MYSQL_USER,
-        password=config.MYSQL_PASSWORD,
+        password=config.get_mysql_password(),
         host=config.MYSQL_HOST,
         port=int(config.MYSQL_PORT),
         database=database_name,
