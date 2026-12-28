@@ -25,7 +25,6 @@ DATABASE = config.MYSQL_DATABASE
 PAGES = [
     "Executive Order & Payment Overview",
     "Payment Reconciliation & Exceptions",
-    "Data Quality & Pipeline Audit",
 ]
 CORE_TABLES = [
     "raw_orders", "raw_payments", "raw_order_items",
@@ -433,7 +432,7 @@ def _page_visuals(index: int, schemas: dict[str, list[dict[str, Any]]], measures
                 ("Values", "_Measures", "Total Payment Value (BRL)"),
             ])
 
-    elif index == 2:
+    else:
         add_cards([
             ("Matched Orders", 40), ("Exception Orders", 340),
             ("Reconciliation Match Rate", 640), ("Payment-Item Variance (BRL)", 940),
@@ -457,32 +456,6 @@ def _page_visuals(index: int, schemas: dict[str, list[dict[str, Any]]], measures
                 ("Y", "_Measures", "Total Orders"),
             ])
 
-    else:
-        add_cards([
-            ("Total Orders", 40), ("Reconciled Orders", 340),
-            ("Quarantined Records", 640), ("Pipeline Runs", 940),
-        ])
-        # Eligibility measures are generated in the semantic model when the
-        # live schema contains the corresponding fields; no unsupported KPI is fabricated.
-        if "recon_status" in cols.get("fact_order_payment_reconciliation", set()):
-            add("donutChart", 40, 225, 560, 250, [
-                ("Category", "fact_order_payment_reconciliation", "recon_status"),
-                ("Y", "_Measures", "Reconciled Orders"),
-            ])
-        if "pipeline_run_log" in cols:
-            candidates = [
-                "run_started_at", "run_completed_at", "raw_rows_read",
-                "clean_rows_used", "quarantined_rows_count",
-                "verification_passed", "status_message",
-            ]
-            bindings = [("Values", "pipeline_run_log", f) for f in candidates if f in cols["pipeline_run_log"]]
-            if bindings:
-                add("tableEx", 625, 225, 615, 450, bindings)
-        if "order_id" in cols.get("reconciliation_exceptions", set()):
-            candidates = ["order_id", "order_status", "reconciliation_status", "item_payment_difference", "item_analytics_status", "payment_analytics_status", "is_item_analytics_eligible", "is_payment_analytics_eligible"]
-            bindings = [("Values", "reconciliation_exceptions", f) for f in candidates if f in cols["reconciliation_exceptions"]]
-            if bindings:
-                add("tableEx", 40, 495, 560, 180, bindings)
     return result
 
 
