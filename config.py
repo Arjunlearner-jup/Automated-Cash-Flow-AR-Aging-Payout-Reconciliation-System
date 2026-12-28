@@ -1,5 +1,6 @@
 
 import os
+import getpass
 from pathlib import Path
 
 
@@ -78,19 +79,20 @@ MYSQL_PORT = int(
 
 MYSQL_USER = os.getenv("MYSQL_USER", "root")
 
-MYSQL_PASSWORD = os.getenv("MYSQL_PASSWORD", "arjun123")
+_mysql_password: str | None = None
+
+
+def get_mysql_password() -> str:
+    """Prompt for the MySQL password without echoing it to the terminal."""
+    global _mysql_password
+    if _mysql_password is None:
+        _mysql_password = getpass.getpass("MySQL password: ")
+    return _mysql_password
 
 MYSQL_DATABASE = os.getenv(
     "MYSQL_DATABASE",
     "olist_order_payment_engine",
 )
-
-SQLALCHEMY_DATABASE_URL = (
-    f"mysql+pymysql://{MYSQL_USER}:{MYSQL_PASSWORD}"
-    f"@{MYSQL_HOST}:{MYSQL_PORT}/{MYSQL_DATABASE}"
-    "?charset=utf8mb4"
-)
-
 
 # ============================================================
 # RECONCILIATION RULES
